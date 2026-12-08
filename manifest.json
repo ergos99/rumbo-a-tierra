@@ -1,9 +1,9 @@
 {
-  "name": "Rumbo a Tierra",
+  "name": "Rumbo a Tierra · Eros",
   "short_name": "Rumbo Tierra",
-  "start_url": "./index.html",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#0e141b",
-  "theme_color": "#111820",
-  "description": "App personal de rutina, carreras y progreso de entrenamiento"
+  "background_color": "#0b1220",
+  "theme_color": "#101a2b",
+  "description": "Rutina, carrera, marcas y recetas para tu preparación personal."
 }
