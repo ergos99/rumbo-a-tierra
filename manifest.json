@@ -2,8 +2,9 @@
   "name": "Rumbo a Tierra · Eros",
   "short_name": "Rumbo Tierra",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",
-  "theme_color": "#101a2b",
-  "description": "Rutina, carrera, marcas y recetas para tu preparación personal."
+  "theme_color": "#101827",
+  "icons": []
 }
