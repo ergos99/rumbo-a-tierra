@@ -1,0 +1,9 @@
+{
+  "name": "Rumbo a Tierra",
+  "short_name": "Rumbo Tierra",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e141b",
+  "theme_color": "#111820",
+  "description": "App personal de rutina, carreras y progreso de entrenamiento"
+}

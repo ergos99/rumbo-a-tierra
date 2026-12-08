@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#111820">
+<title>Rumbo a Tierra</title>
+<style>
+:root{--bg:#0e141b;--panel:#19232e;--panel2:#222f3c;--line:#344454;--txt:#f3f6fa;--muted:#a9b7c5;--green:#a4e45b;--orange:#ffc36a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header{padding:25px 18px 18px;background:linear-gradient(140deg,#263a2b,#18232e 75%);border-bottom:1px solid var(--line)}header h1{margin:0;font-size:26px}header p{margin:6px 0 0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:4px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#131c25;border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;padding:7px 2px;border-radius:10px}nav button.active{background:var(--panel2);color:var(--green)}nav span{display:block;font-size:19px;margin-bottom:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}h2{font-size:19px;margin:0 0 13px}h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);padding:11px;border-radius:12px}.stat b{font-size:23px;display:block}.stat small{color:var(--muted);font-size:11px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{background:var(--panel2);border:1px solid var(--line);color:var(--txt);padding:11px 13px;border-radius:11px;font-weight:650}.btn.primary{background:var(--green);color:#18220f;border-color:var(--green)}.btn.full{width:100%;margin-top:8px}
+input,select,textarea{width:100%;background:#101820;border:1px solid var(--line);color:var(--txt);padding:12px;border-radius:10px;font:inherit;margin:5px 0 12px}label{font-size:12px;color:var(--muted)}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.exercise{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:11px;align-items:flex-start}.exercise:last-child{border:0}.exercise input{width:21px;height:21px;margin:2px 0;accent-color:var(--green)}.exercise b{font-size:15px}.exercise p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.daylist{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.daylist button{font-size:11px;padding:9px 3px}.daylist button.chosen{background:var(--green);color:#18220f}
+.entry{border-bottom:1px solid var(--line);padding:11px 0}.entry:last-child{border:0}.entry strong{display:block}.pill{font-size:11px;background:var(--panel2);padding:4px 7px;border-radius:8px;color:var(--green)}
+canvas{width:100%;height:180px;background:#111a23;border-radius:12px;margin-top:8px}.note{background:#202b36;border-radius:10px;padding:11px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>🏃 Rumbo a Tierra</h1><p>Tu entrenamiento · Tu progreso · Tu preparación</p></header>
+<main>
+<section class="page active" id="home">
+<div class="stats"><div class="stat"><b id="sessionsNum">0</b><small>sesiones</small></div><div class="stat"><b id="runsNum">0</b><small>carreras</small></div><div class="stat"><b id="streak">0</b><small>días entrenados</small></div></div>
+<div class="card" style="margin-top:13px"><div class="row"><div><h3>Objetivo militar</h3><p class="muted">Preparación gradual para Tropa y Marinería</p></div><span class="pill" id="daysLeft">— días</span></div><div class="note">La fecha objetivo es orientativa. Entrena progresivamente, descansa y detente si aparece dolor.</div></div>
+<div class="card"><h2>Entrenamiento de hoy</h2><h3 id="todayTitle"></h3><p class="muted" id="todayDesc"></p><div id="todayExercises"></div><button class="btn primary full" id="saveToday">Guardar sesión de hoy</button><p class="muted" id="todayMsg"></p></div>
+<div class="card"><h2>Semana completa</h2><div class="daylist" id="weekButtons"></div><p class="muted">Toca un día para consultar su rutina.</p></div>
+</section>
+<section class="page" id="routine">
+<div class="card"><h2>Plan semanal</h2><div class="daylist" id="routineDays"></div><h3 id="routineTitle" style="margin-top:17px"></h3><p class="muted" id="routineDesc"></p><div id="routineExercises"></div><div class="note">Empieza con repeticiones que puedas controlar bien. Deja margen, aumenta poco a poco y adapta el plan si estás cansado o tienes molestias.</div></div>
+</section>
+<section class="page" id="run">
+<div class="card"><h2>Registrar carrera</h2><label>Fecha</label><input id="rDate" type="date"><div class="two"><div><label>Distancia (km)</label><input id="rDist" type="number" step=".01" min=".1" placeholder="2.5"></div><div><label>Tiempo (min)</label><input id="rTime" type="number" step=".1" min=".1" placeholder="16.5"></div></div><label>Tipo</label><select id="rType"><option>Rodaje suave</option><option>Intervalos</option><option>Test de ritmo</option><option>Caminar / trotar</option></select><label>Sensaciones o notas</label><textarea id="rNote" rows="2" placeholder="¿Cómo te encontraste?"></textarea><button class="btn primary full" id="addRun">Guardar carrera</button><p class="muted" id="rMsg"></p></div>
+<div class="card"><h2>Historial de carreras</h2><div id="runHistory"></div></div>
+</section>
+<section class="page" id="progress">
+<div class="card"><h2>Mi progreso</h2><p class="muted">Guarda tus marcas para comparar tus avances sin obsesionarte con el peso o el aspecto.</p><label>Fecha</label><input type="date" id="pDate"><div class="two"><div><label>Flexiones seguidas</label><input id="pPush" type="number" min="0" placeholder="Repeticiones"></div><div><label>Abdominales / core (reps o segundos)</label><input id="pCore" type="number" min="0" placeholder="Marca"></div></div><div class="two"><div><label>Tiempo de carrera (min)</label><input id="pRun" type="number" step=".1" min="0" placeholder="Ej. 15.5"></div><div><label>Distancia (km)</label><input id="pKm" type="number" step=".1" min="0" placeholder="Ej. 2"></div></div><label>Otra marca / prueba</label><input id="pOther" placeholder="Ej. plancha 45 s, caminata…"><label>Notas</label><textarea id="pNote" rows="2" placeholder="Técnica, sensaciones, qué mejorar…"></textarea><button class="btn primary full" id="addProgress">Guardar progreso</button><p class="muted" id="pMsg"></p></div>
+<div class="card"><h2>Registros</h2><div id="progressHistory"></div></div>
+</section>
+<section class="page" id="diary">
+<div class="card"><h2>Diario y recuperación</h2><label>Fecha</label><input type="date" id="dDate"><label>Cómo me encuentro</label><select id="dMood"><option>Bien</option><option>Normal</option><option>Cansado</option><option>Con poca energía</option><option>Necesito descansar</option></select><label>Sueño (horas)</label><input type="number" id="dSleep" min="0" max="24" step=".5" placeholder="8"><label>Actividad / notas</label><textarea id="dText" rows="4" placeholder="Entrené, descansé, sensaciones, molestias…"></textarea><button class="btn primary full" id="addDiary">Guardar día</button><p class="muted" id="dMsg"></p></div><div class="card"><h2>Diario guardado</h2><div id="diaryHistory"></div></div>
+</section>
+<section class="page" id="settings">
+<div class="card"><h2>Datos y ajustes</h2><label>Fecha objetivo (opcional)</label><input type="date" id="targetDate" value="2027-06-05"><button class="btn full" id="saveTarget">Guardar objetivo</button><p class="muted" id="targetMsg"></p><hr style="border-color:var(--line);margin:18px 0"><h3>Copia de seguridad</h3><p class="muted">Exporta tus datos para guardarlos. Importa una copia para recuperar tu historial.</p><button class="btn primary full" id="export">Exportar datos</button><label>Importar archivo JSON</label><input type="file" id="import" accept=".json"><p class="muted" id="importMsg"></p><button class="btn full" id="clear">Borrar todos los datos</button><p class="note">Los datos quedan almacenados en este navegador. No se envían a ningún servidor. Si borras los datos del navegador o cambias de dispositivo, usa una copia de seguridad.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-page="home"><span>⌂</span>Inicio</button><button data-page="routine"><span>▤</span>Rutina</button><button data-page="run"><span>◴</span>Carrera</button><button data-page="progress"><span>↗</span>Progreso</button><button data-page="diary"><span>☑</span>Diario</button><button data-page="settings"><span>⚙</span>Ajustes</button>
+</nav>
+<script>
+const KEY='rumboTierraV2';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"sessions":[],"runs":[],"progress":[],"diary":[],"target":"2027-06-05"}');
+const days=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const plans=[
+{title:'Descanso · Domingo',desc:'Recuperación, sueño y paseo opcional.',items:[['Descanso','Recupera energía; paseo suave opcional.']]},
+{title:'Fuerza A · Lunes',desc:'Sesión de cuerpo completo, con control y descansos.',items:[['Calentamiento','5–8 min de movilidad y marcha en el sitio'],['Flexiones','3 × 6–12 · puedes apoyar rodillas'],['Sentadillas','3 × 12–15'],['Remo con mancuerna','3 × 10–12 por lado'],['Press de hombros','2 × 8–12 con mancuerna'],['Plancha','3 × 20–35 s']]},
+{title:'Cardio · Martes',desc:'Acondicionamiento suave: debes poder hablar mientras trotas.',items:[['Calentamiento','5–8 min caminando'],['Trote y caminata','20–25 min cómodo; alterna según tu nivel'],['Vuelta a la calma','5 min caminando']]},
+{title:'Fuerza B · Miércoles',desc:'Piernas, empuje y zona media. Técnica antes que cantidad.',items:[['Calentamiento','5–8 min'],['Zancadas hacia atrás','3 × 8–10 por pierna'],['Peso muerto rumano','3 × 10–12 con mancuerna'],['Flexiones','2 × 6–10'],['Curl de bíceps','2 × 10–12'],['Dead bug','3 × 8 por lado']]},
+{title:'Recuperación · Jueves',desc:'Día suave. Descansa si estás fatigado.',items:[['Movilidad suave','10 min sin forzar'],['Paseo opcional','15–30 min cómodo']]},
+{title:'Fuerza C · Viernes',desc:'Sesión general y progresiva.',items:[['Calentamiento','5–8 min'],['Sentadillas','3 × 12–15'],['Flexiones','3 × 6–12'],['Remo con mancuerna','3 × 10–12 por lado'],['Puente de glúteos','3 × 12–15'],['Plancha lateral','2 × 15–25 s por lado']]},
+{title:'Cardio suave · Sábado',desc:'Paseo rápido o trote suave; si necesitas descanso, descansa.',items:[['Paseo o trote','25–40 min según sensaciones']]}
+];
+let selected=new Date().getDay(),today=new Date().toISOString().slice(0,10);
+['rDate','pDate','dDate'].forEach(id=>document.getElementById(id).value=today);
+document.getElementById('targetDate').value=db.target||'2027-06-05';
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function pace(r){return r.dist>0?r.time/r.dist:0}function paceFmt(x){let m=Math.floor(x),s=Math.round((x-m)*60);if(s===60){m++;s=0}return m+':'+String(s).padStart(2,'0')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function planMarkup(p,checks=false){return p.items.map((it,i)=>`<div class="exercise">${checks?`<input type="checkbox" class="check">`:''}<div><b>${esc(it[0])}</b><p>${esc(it[1])}</p></div></div>`).join('')}
+function showPlan(day){selected=day;let p=plans[day];document.getElementById('routineTitle').textContent=p.title;document.getElementById('routineDesc').textContent=p.desc;document.getElementById('routineExercises').innerHTML=planMarkup(p);document.querySelectorAll('#routineDays button,#weekButtons button').forEach(b=>b.classList.toggle('chosen',+b.dataset.day===day))}
+function dayButtons(id){document.getElementById(id).innerHTML=days.map((d,i)=>`<button class="btn ${i===selected?'chosen':''}" data-day="${i}">${d.slice(0,3)}</button>`).join('');document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{showPlan(+b.dataset.day);if(id==='weekButtons')document.querySelector('[data-page="routine"]').click()})}
+function renderHome(){let p=plans[new Date().getDay()];document.getElementById('todayTitle').textContent=p.title;document.getElementById('todayDesc').textContent=p.desc;document.getElementById('todayExercises').innerHTML=planMarkup(p,true);document.getElementById('todayMsg').textContent='';dayButtons('weekButtons');}
+function listHTML(arr,fn){return arr.slice().reverse().map(fn).join('')||'<p class="muted">Todavía no hay registros.</p>'}
+function renderAll(){document.getElementById('sessionsNum').textContent=db.sessions.length;document.getElementById('runsNum').textContent=db.runs.length;document.getElementById('streak').textContent=new Set(db.sessions.map(s=>s.date)).size;document.getElementById('daysLeft').textContent=Math.max(0,Math.ceil((new Date(db.target)-new Date())/864e5))+' días';document.getElementById('targetDate').value=db.target;document.getElementById('runHistory').innerHTML=listHTML(db.runs,r=>`<div class="entry"><strong>${esc(r.date)} · ${r.dist} km</strong>${r.time} min · ritmo ${paceFmt(pace(r))}/km · ${esc(r.type)}<p class="muted">${esc(r.note)}</p></div>`);document.getElementById('progressHistory').innerHTML=listHTML(db.progress,p=>`<div class="entry"><strong>${esc(p.date)}</strong><p class="muted">Flexiones: ${esc(p.push||'—')} · Core: ${esc(p.core||'—')} · Carrera: ${esc(p.run||'—')} min / ${esc(p.km||'—')} km</p>${esc(p.other)}<p class="muted">${esc(p.note)}</p></div>`);document.getElementById('diaryHistory').innerHTML=listHTML(db.diary,d=>`<div class="entry"><strong>${esc(d.date)} · ${esc(d.mood)}</strong><p class="muted">Sueño: ${esc(d.sleep||'—')} h</p>${esc(d.text)}</div>`);showPlan(selected)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(b.dataset.page).classList.add('active')});
+document.getElementById('saveToday').onclick=()=>{let done=[...document.querySelectorAll('#todayExercises .check')].filter(c=>c.checked).length;if(!done){document.getElementById('todayMsg').textContent='Marca al menos un ejercicio realizado.';return}db.sessions.push({date:today,title:plans[new Date().getDay()].title,done,total:plans[new Date().getDay()].items.length});save();document.getElementById('todayMsg').textContent=`Sesión guardada: ${done} de ${plans[new Date().getDay()].items.length} bloques completados.`};
+document.getElementById('addRun').onclick=()=>{let dist=+rDist.value,time=+rTime.value;if(dist<=0||time<=0){rMsg.textContent='Introduce distancia y tiempo válidos.';return}db.runs.push({date:rDate.value,dist,time,type:rType.value,note:rNote.value});rDist.value='';rTime.value='';rNote.value='';rMsg.textContent='Carrera guardada.';save()};
+document.getElementById('addProgress').onclick=()=>{db.progress.push({date:pDate.value,push:pPush.value,core:pCore.value,run:pRun.value,km:pKm.value,other:pOther.value,note:pNote.value});['pPush','pCore','pRun','pKm','pOther','pNote'].forEach(x=>document.getElementById(x).value='');pMsg.textContent='Progreso guardado.';save()};
+document.getElementById('addDiary').onclick=()=>{db.diary.push({date:dDate.value,mood:dMood.value,sleep:dSleep.value,text:dText.value});dText.value='';dMsg.textContent='Diario guardado.';save()};
+document.getElementById('saveTarget').onclick=()=>{db.target=targetDate.value;targetMsg.textContent='Objetivo guardado.';save()};
+document.getElementById('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='rumbo-a-tierra-copia.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('import').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();importMsg.textContent='Copia importada.'}catch{importMsg.textContent='El archivo no es válido.'}};r.readAsText(f)};
+document.getElementById('clear').onclick=()=>{if(confirm('¿Seguro que quieres borrar todo el historial? Esta acción no se puede deshacer.')){db={sessions:[],runs:[],progress:[],diary:[],target:'2027-06-05'};save();importMsg.textContent='Datos borrados.'}};
+dayButtons('routineDays');renderHome();renderAll();
+</script>
+</body></html>
